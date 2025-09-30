@@ -30,7 +30,7 @@ export default function ConversationPage() {
             }
         }
         fetchMessages()
-    }, [])
+    }, [conversationId])
 
     const handleSend = async () => {
         if (Prompt.trim() || attachedFiles.length > 0) {
@@ -96,8 +96,7 @@ export default function ConversationPage() {
                 </div>
             </div>
 
-            {/* Input Area */}
-            <div className=' dark:border-gray-700 px-4 py-4'>
+            <div className=' dark:border-gray-700 px-4'>
                 <div className='max-w-4xl mx-auto'>
                     {attachedFiles.length > 0 && (
                         <div className='mb-4 flex flex-wrap gap-2'>

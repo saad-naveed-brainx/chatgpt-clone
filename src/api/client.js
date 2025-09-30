@@ -2,7 +2,7 @@ import axios from 'axios';
 import { BASE_URL } from '../utils/constants.js';
 const apiClient = axios.create({
     baseURL: BASE_URL,
-    timeout: 10000,
+    timeout: 100000,
     withCredentials: true,
     headers: {
         'Content-Type': 'application/json',
