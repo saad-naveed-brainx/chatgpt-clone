@@ -1,29 +1,15 @@
 import { configureStore } from '@reduxjs/toolkit'
-import { persistStore, persistReducer } from 'redux-persist'
-import storage from 'redux-persist/lib/storage'
 import { combineReducers } from '@reduxjs/toolkit'
 import authReducer from './slices/AuthSlice'
-
-const persistConfig = {
-    key: 'root',
-    storage,
-}
+import chatReducer from './slices/ChatSlice'
 
 const rootReducer = combineReducers({
     auth: authReducer,
+    chat: chatReducer,
 })
-
-const persistedReducer = persistReducer(persistConfig, rootReducer)
 
 export const store = configureStore({
-    reducer: persistedReducer,
-    middleware: (getDefaultMiddleware) =>
-        getDefaultMiddleware({
-            serializableCheck: {
-                ignoredActions: ['persist/PERSIST', 'persist/REHYDRATE'],
-            },
-        }),
+    reducer: rootReducer,
 })
 
-export const persistor = persistStore(store)
 export default store

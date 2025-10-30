@@ -4,9 +4,6 @@ const apiClient = axios.create({
     baseURL: BASE_URL,
     timeout: 100000,
     withCredentials: true,
-    headers: {
-        'Content-Type': 'application/json',
-    }
 });
 
 
@@ -20,10 +17,14 @@ export const api = {
         }
     },
 
-    post: async (route, data = {}) => {
+    post: async (route, data = {}, isFormData = false) => {
         try {
+            const config = {};
+            if (isFormData) {
+                config.headers = { 'Content-Type': 'multipart/form-data' };
+            }
             console.log("data is", data)
-            const response = await apiClient.post(route, data);
+            const response = await apiClient.post(route, data, config);
             return response.data;
         } catch (error) {
             throw new Error(error.response?.data?.message || error.message || 'Request failed');

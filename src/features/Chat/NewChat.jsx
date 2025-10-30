@@ -1,14 +1,17 @@
 import React, { useState, useRef } from 'react'
 import { IoSend, IoAttach, IoClose, IoDocument, IoImage } from 'react-icons/io5'
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { api } from '../../api/client'
 import { useNavigate } from 'react-router-dom'
+import { fetchConversations } from '../../redux/slices/ChatSlice'
+
 export default function NewChat() {
     const [Prompt, setPrompt] = useState('')
     const [attachedFiles, setAttachedFiles] = useState([])
     const fileInputRef = useRef(null)
     const user = useSelector((state) => state.auth.user)
     const navigate = useNavigate()
+    const dispatch = useDispatch()
     const handleSend = async () => {
         if (Prompt.trim() || attachedFiles.length > 0) {
             console.log('Sending Prompt:', Prompt)
@@ -24,6 +27,7 @@ export default function NewChat() {
                             initialMessage: response.messages,
                         }
                     })
+                    await dispatch(fetchConversations()).unwrap()
                 }
             } catch (error) {
                 console.error('Error sending Prompt:', error)
@@ -61,28 +65,31 @@ export default function NewChat() {
 
     const getFileIcon = (file) => {
         if (file.type.startsWith('image/')) {
-            return <IoImage className="text-blue-500" />
+            return <IoImage className="text-black" />
         }
-        return <IoDocument className="text-red-500" />
+        return <IoDocument className="text-black" />
     }
 
     return (
-        <div className='flex flex-col items-center justify-center h-full relative px-4'>
-            <div>
-                <h1 className='text-2xl font-bold text-center text-white'>Hi{user.name ? `, ${user.name}.` : ''} Ready to dive in?</h1>
+        <div className='flex flex-col items-center justify-center h-full relative px-4 bg-gray-50'>
+            <div className="mb-8">
+                <h1 className='text-3xl font-bold text-center bg-clip-text text-transparent bg-black'>
+                    Hi{user.name ? `, ${user.name}.` : ''} Ready to dive in?
+                </h1>
+                <p className="text-center text-gray-500 mt-2">Ask me anything you'd like to know</p>
             </div>
             <div className='w-full max-w-4xl absolute bottom-8'>
                 {attachedFiles.length > 0 && (
                     <div className='mb-4 flex flex-wrap gap-2'>
                         {attachedFiles.map((file, index) => (
-                            <div key={index} className='flex items-center gap-2 bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded-lg'>
+                            <div key={index} className='flex items-center gap-2 bg-white border border-gray-300 px-3 py-2 rounded-lg shadow-sm hover:shadow-md transition-shadow'>
                                 {getFileIcon(file)}
-                                <span className='text-sm text-gray-700 dark:text-gray-300 truncate max-w-32'>
+                                <span className='text-sm text-gray-700 truncate max-w-32 font-medium'>
                                     {file.name}
                                 </span>
                                 <button
                                     onClick={() => removeFile(index)}
-                                    className='text-gray-500 hover:text-red-500 transition-colors'
+                                    className='text-gray-400 hover:text-red-500 transition-colors'
                                 >
                                     <IoClose size={16} />
                                 </button>
@@ -91,11 +98,11 @@ export default function NewChat() {
                     </div>
                 )}
 
-                <div className='relative flex items-center gap-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-2xl shadow-lg'>
+                <div className='relative flex items-center gap-2 bg-white border border-gray-300 rounded-2xl shadow-lg hover:shadow-xl transition-shadow'>
 
                     <button
                         onClick={() => fileInputRef.current?.click()}
-                        className='flex-shrink-0 p-3 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors'
+                        className='flex-shrink-0 p-3 text-gray-500 hover:text-blue-600 transition-colors'
                         title="Attach image or PDF"
                     >
                         <IoAttach size={20} />
@@ -116,7 +123,7 @@ export default function NewChat() {
                         onKeyPress={handleKeyPress}
                         placeholder='Ask anything...'
                         rows={1}
-                        className='flex-1 resize-none border-none outline-none bg-transparent px-2 py-3 text-gray-700 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400 text-lg max-h-32 overflow-y-auto'
+                        className='flex-1 resize-none border-none outline-none bg-transparent px-2 py-3 text-gray-800 placeholder-gray-400 text-base max-h-32 overflow-y-auto'
                         style={{
                             minHeight: '24px',
                             height: 'auto'
@@ -131,8 +138,8 @@ export default function NewChat() {
                         onClick={handleSend}
                         disabled={!Prompt.trim() && attachedFiles.length === 0}
                         className={`flex-shrink-0 p-3 rounded-xl transition-all duration-200 flex items-center justify-center mr-1 ${Prompt.trim() || attachedFiles.length > 0
-                            ? 'bg-blue-500 hover:bg-blue-600 text-white shadow-md hover:shadow-lg'
-                            : 'bg-gray-200 dark:bg-gray-600 text-gray-400 dark:text-gray-500 cursor-not-allowed'
+                            ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg scale-100 hover:scale-105'
+                            : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                             }`}
                         title="Send Prompt"
                     >
@@ -140,7 +147,7 @@ export default function NewChat() {
                     </button>
                 </div>
 
-                <p className='text-xs text-gray-500 dark:text-gray-400 mt-2 text-center'>
+                <p className='text-xs text-gray-500 mt-2 text-center'>
                     Supports images (PNG, JPG, GIF, etc.) and PDF files
                 </p>
             </div>
